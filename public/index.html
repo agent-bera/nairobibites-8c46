@@ -1,0 +1,224 @@
+I will now generate the single-file frontend application for NairobiBites in `public/index.html`. http://googleusercontent.com/immersive_entry_chip/0<!DOCTYPE html> <html lang="en"> <head> <meta charset="UTF-8" /> <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <title>NairobiBites — Kenyan Food & Dining Guide</title> <style> :root { --bg: #faf7f2; --surface: #ffffff; --ink: #1e1b18; --muted: #665e55; --accent: #b83b1d; --accent-dark: #8e2b13; --border: #e6dfd5; --tag-bg: #f3ece2; } * { box-sizing: border-box; margin: 0; padding: 0; } body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; } header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 1.25rem 1.5rem; position: sticky; top: 0; z-index: 10; } .header-inner { max-width: 1040px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; } .brand h1 { font-size: 1.5rem; letter-spacing: -0.02em; color: var(--accent); } .brand p { font-size: 0.875rem; color: var(--muted); } .controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; } input[type="search"], select { padding: 0.5rem 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--ink); font-size: 0.9rem; } main { max-width: 1040px; margin: 1.5rem auto; padding: 0 1.5rem 3rem; } .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1.25rem; } .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.9rem; } .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; } .card h2 { font-size: 1.15rem; } .neighborhood { font-size: 0.8rem; color: var(--muted); font-weight: 600; } .desc { font-size: 0.92rem; color: var(--muted); } .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; } .tag { background: var(--tag-bg); color: var(--ink); font-size: 0.75rem; padding: 0.2rem 0.55rem; border-radius: 999px; } .card-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 0.6rem; border-top: 1px solid var(--border); font-size: 0.88rem; } .btn { background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 0.45rem 0.8rem; font-size: 0.85rem; cursor: pointer; } .btn:hover { background: var(--accent-dark); } .empty { text-align: center; padding: 3rem 1rem; color: var(--muted); } dialog { margin: auto; border: 1px solid var(--border); border-radius: 14px; padding: 1.5rem; max-width: 440px; width: calc(100% - 2rem); background: var(--surface); color: var(--ink); } dialog::backdrop { background: rgba(0, 0, 0, 0.45); } .modal-actions { margin-top: 1.25rem; display: flex; justify-content: flex-end; gap: 0.5rem; } .btn-secondary { background: var(--tag-bg); color: var(--ink); } </style> </head> <body> <header> <div class="header-inner"> <div class="brand"> <h1>NairobiBites</h1> <p>Curated spots, street classics &amp; modern kitchens across Nairobi</p> </div> <div class="controls"> <input id="searchInput" type="search" placeholder="Search dishes or spots..." aria-label="Search dishes or spots" /> <select id="areaSelect" aria-label="Filter by neighborhood"> <option value="all">All Neighborhoods</option> <option value="Westlands">Westlands</option> <option value="Kilimani">Kilimani</option> <option value="CBD">CBD</option> <option value="Karen">Karen</option> </select> </div> </div> </header> <main> <div id="spotsGrid" class="grid"></div> <div id="emptyState" class="empty" hidden>No matching spots found. Try clearing your search or filter.</div> </main> <dialog id="spotDialog"> <h2 id="dialogTitle"></h2> <p id="dialogMeta" class="neighborhood" style="margin: 0.35rem 0 0.75rem;"></p> <p id="dialogDesc" class="desc"></p> <p id="dialogMustTry" style="margin-top: 0.75rem; font-size: 0.9rem;"></p> <div class="modal-actions"> <button id="closeDialogBtn" class="btn btn-secondary" type="button">Close</button> </div> </dialog> <script> const nairobiSpots = [ { id: 1, name: "Kibandaski Corner", neighborhood: "CBD", priceRange: "KES 250–450", mustTry: "Beef wet fry, chapati & githeri", description: "Fast, hearty homestyle plates served piping hot for lunch rushes downtown.", tags: ["Homestyle", "Budget", "Lunch"] }, { id: 2, name: "Savanna Grill & Smoke", neighborhood: "Westlands", priceRange: "KES 1,400–2,800", mustTry: "Charcoal goat ribs & kachumbari", description: "Wood-fired meats, spiced greens, and relaxed evening dining in Westlands.", tags: ["Nyama Choma", "Grill", "Dinner"] }, { id: 3, name: "Rift Roasters & Bakehouse", neighborhood: "Kilimani", priceRange: "KES 650–1,300", mustTry: "AA pour-over & cardamom bun", description: "Single-origin Kenyan coffee paired with morning pastries and light brunch plates.", tags: ["Coffee", "Bakery", "Brunch"] }, { id: 4, name: "Ngong Edge Garden Kitchen", neighborhood: "Karen", priceRange: "KES 1,600–3,200", mustTry: "Herb-roasted chicken & mukimo", description: "Shaded garden seating with seasonal farm produce and slow-cooked sides.", tags: ["Garden", "Farm-to-Table", "Weekend"] } ]; const spotsGrid = document.getElementById("spotsGrid"); const emptyState = document.getElementById("emptyState"); const searchInput = document.getElementById("searchInput"); const areaSelect = document.getElementById("areaSelect"); const spotDialog = document.getElementById("spotDialog"); const dialogTitle = document.getElementById("dialogTitle"); const dialogMeta = document.getElementById("dialogMeta"); const dialogDesc = document.getElementById("dialogDesc"); const dialogMustTry = document.getElementById("dialogMustTry"); const closeDialogBtn = document.getElementById("closeDialogBtn"); function openSpotDetails(spot) { dialogTitle.textContent = spot.name; dialogMeta.textContent = `${spot.neighborhood} • ${spot.priceRange}`; dialogDesc.textContent = spot.description; dialogMustTry.textContent = `Must-try: ${spot.mustTry}`; if (typeof spotDialog.showModal === "function") { spotDialog.showModal(); } } function renderSpots() { const query = searchInput.value.trim().toLowerCase(); const area = areaSelect.value; const filtered = nairobiSpots.filter((spot) => { const matchesArea = area === "all" || spot.neighborhood === area; const matchesQuery = !query || spot.name.toLowerCase().includes(query) || spot.mustTry.toLowerCase().includes(query) || spot.description.toLowerCase().includes(query) || spot.tags.some((t) => t.toLowerCase().includes(query)); return matchesArea && matchesQuery; }); spotsGrid.innerHTML = ""; emptyState.hidden = filtered.length > 0; filtered.forEach((spot) => { const card = document.createElement("article"); card.className = "card"; const top = document.createElement("div"); top.className = "card-top"; const title = document.createElement("h2"); title.textContent = spot.name; const hood = document.createElement("span"); hood.className = "neighborhood"; hood.textContent = spot.neighborhood; top.append(title, hood); const desc = document.createElement("p"); desc.className = "desc"; desc.textContent = spot.description; const tags = document.createElement("div"); tags.className = "tags"; spot.tags.forEach((tagText) => { const span = document.createElement("span"); span.className = "tag"; span.textContent = tagText; tags.appendChild(span); }); const footer = document.createElement("div"); footer.className = "card-footer"; const price = document.createElement("span"); price.textContent = spot.priceRange; const btn = document.createElement("button"); btn.className = "btn"; btn.type = "button"; btn.textContent = "Details"; btn.addEventListener("click", () => openSpotDetails(spot)); footer.append(price, btn); const bodyWrap = document.createElement("div"); bodyWrap.style.display = "flex"; bodyWrap.style.flexDirection = "column"; bodyWrap.style.gap = "0.65rem"; bodyWrap.append(top, desc, tags); card.append(bodyWrap, footer); spotsGrid.appendChild(card); }); } searchInput.addEventListener("input", renderSpots); areaSelect.addEventListener("change", renderSpots); closeDialogBtn.addEventListener("click", () => spotDialog.close()); renderSpots(); </script> <script data-bera-wiring="1">
+(function () {
+'use strict';
+function beraHealth() { return fetch('api/health').then(function (r) { if (!r.ok) { throw new Error('offline'); } return r.json().catch(function () { return null; }); }); }
+function beraLoad_orders() { return fetch('api/orders').then(function (r) { return r.json().catch(function () { return null; }); }); }
+function beraCreate_orders(data) { return fetch('api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data || {}) }).then(function (r) { return r.json().catch(function () { return null; }).then(function (j) { if (!r.ok) { throw new Error((j && (j.error || j.message)) || ('Request failed (' + r.status + ')')); } return j; }); }); }
+var BERA_LOADERS = { "orders": beraLoad_orders };
+var BERA_CREATORS = { "orders": beraCreate_orders };
+var beraHealthCall = beraHealth;
+var beraLoginCall = null;
+var beraRegisterCall = null;
+var BERA_WIRING = {"health":true,"resources":[{"seg":"orders","title":"Orders","fields":[{"name":"customer_name","type":"text","numeric":false},{"name":"table_number","type":"text","numeric":true},{"name":"dishes","type":"text","numeric":false},{"name":"total","type":"number","numeric":true},{"name":"status","type":"text","numeric":false}],"hasList":true,"hasCreate":true}],"auth":{"login":false,"register":false,"registerSeg":null}};
+
+function beraEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function beraItems(j) { if (Array.isArray(j)) return j; if (j && Array.isArray(j.items)) return j.items; if (j && Array.isArray(j.data)) return j.data; if (j && typeof j === 'object') return [j]; return []; }
+function beraMeta(el) { return String((el && el.id) || '') + ' ' + String((el && el.className) || ''); }
+function beraFindList(seg) {
+  var el = document.querySelector('[data-bera-list="' + seg + '"]');
+  if (el) return el;
+  el = document.getElementById(seg + '-list') || document.getElementById(seg);
+  if (el) return el;
+  try { el = document.querySelector('.' + seg + '-list'); } catch (e) { el = null; }
+  if (el) return el;
+  var tables = document.querySelectorAll('table');
+  for (var i = 0; i < tables.length; i++) {
+    if (beraMeta(tables[i]).toLowerCase().indexOf(seg) >= 0) { var tb = tables[i].querySelector('tbody'); if (tb) return tb; }
+  }
+  var tbs = document.querySelectorAll('tbody');
+  for (var j = 0; j < tbs.length; j++) {
+    var p = tbs[j].parentElement;
+    while (p && p !== document.body) { if (beraMeta(p).toLowerCase().indexOf(seg) >= 0) return tbs[j]; p = p.parentElement; }
+  }
+  return null;
+}
+function beraSection(seg, title) {
+  var s = document.querySelector('section[data-bera-auto="' + seg + '"]');
+  if (s) return s;
+  s = document.createElement('section');
+  s.setAttribute('data-bera-auto', seg);
+  s.innerHTML = '<h2>' + beraEsc(title) + '</h2><div data-bera-host="1"></div>';
+  document.body.appendChild(s);
+  return s;
+}
+function beraRender(res) {
+  var loader = BERA_LOADERS[res.seg];
+  if (!loader) return;
+  loader().then(function (j) {
+    var items = beraItems(j);
+    var host = beraFindList(res.seg);
+    if (!host) host = beraSection(res.seg, res.title).querySelector('[data-bera-host]');
+    if (!host) return;
+    var fields = res.fields.map(function (f) { return f.name; });
+    if (!fields.length && items.length) fields = Object.keys(items[0] || {});
+    if (host.tagName === 'TBODY') {
+      host.innerHTML = items.map(function (it) { return '<tr>' + fields.map(function (f) { return '<td>' + beraEsc(it ? it[f] : '') + '</td>'; }).join('') + '</tr>'; }).join('');
+    } else {
+      host.innerHTML = items.length ? items.map(function (it) { return '<div class="bera-item">' + fields.map(function (f) { return '<div><strong>' + beraEsc(f) + ':</strong> ' + beraEsc(it ? it[f] : '') + '</div>'; }).join('') + '</div>'; }).join('') : '<p>No items yet.</p>';
+    }
+  }).catch(function () {});
+}
+function beraFormValues(form, res) {
+  var data = {};
+  var numeric = {};
+  if (res) res.fields.forEach(function (f) { if (f.numeric) numeric[f.name] = true; });
+  var fd = new FormData(form);
+  fd.forEach(function (v, k) { if (typeof v === 'string') data[k] = (numeric[k] && v !== '' && !isNaN(Number(v))) ? Number(v) : v; });
+  return data;
+}
+function beraSay(form, msg, ok) {
+  var el = form.querySelector('[data-bera-status]');
+  if (!el && form.parentElement) {
+    var near = form.parentElement.querySelector('[data-bera-status]');
+    if (near && !near.closest('form')) el = near;
+  }
+  if (!el) { el = document.createElement('p'); el.setAttribute('data-bera-status', '1'); form.appendChild(el); }
+  el.textContent = msg;
+  el.style.color = ok ? 'green' : 'red';
+}
+function beraFindCreateForm(res) {
+  var f = document.querySelector('form[data-bera-form="' + res.seg + '"]') || document.getElementById(res.seg + '-form');
+  if (f) return f;
+  var forms = document.querySelectorAll('form');
+  for (var i = 0; i < forms.length; i++) {
+    var meta = (beraMeta(forms[i]) + ' ' + String(forms[i].getAttribute('action') || '')).toLowerCase();
+    if (meta.indexOf(res.seg) >= 0) return forms[i];
+  }
+  return null;
+}
+function beraBuildForm(res) {
+  var form = document.createElement('form');
+  form.setAttribute('data-bera-form', res.seg);
+  form.innerHTML = res.fields.map(function (f) { return '<label>' + beraEsc(f.name) + ' <input name="' + beraEsc(f.name) + '" type="' + f.type + '"></label> '; }).join('') + '<button type="submit">Save</button>';
+  return form;
+}
+function beraWireCreate(res, form) {
+  var create = BERA_CREATORS[res.seg];
+  if (!create || !form || form.getAttribute('data-bera-wired')) return;
+  form.setAttribute('data-bera-wired', '1');
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    create(beraFormValues(form, res)).then(function () { beraSay(form, 'Saved', true); try { form.reset(); } catch (e) {} beraRender(res); })
+      .catch(function (err) { beraSay(form, String((err && err.message) || err || 'Save failed'), false); });
+  });
+}
+function beraFormMentions(form, re) {
+  var meta = (beraMeta(form) + ' ' + String(form.getAttribute('action') || '')).toLowerCase();
+  return re.test(meta);
+}
+function beraHasPassword(form) { return !!form.querySelector('input[type="password"]'); }
+function beraFindRegisterForm() {
+  var f = document.querySelector('form[data-bera-form="register"]') || document.getElementById('register-form') || document.getElementById('registerForm');
+  if (f) return f;
+  var forms = document.querySelectorAll('form');
+  for (var i = 0; i < forms.length; i++) { if (beraFormMentions(forms[i], /register|sign[-_ ]?up/) && beraHasPassword(forms[i])) return forms[i]; }
+  return null;
+}
+function beraFindLoginForm(registerForm) {
+  var f = document.querySelector('form[data-bera-form="login"]') || document.getElementById('login-form') || document.getElementById('loginForm');
+  if (f && f !== registerForm) return f;
+  var forms = document.querySelectorAll('form');
+  var i;
+  for (i = 0; i < forms.length; i++) { if (forms[i] !== registerForm && beraHasPassword(forms[i]) && beraFormMentions(forms[i], /login|sign[-_ ]?in/)) return forms[i]; }
+  for (i = 0; i < forms.length; i++) { if (forms[i] !== registerForm && beraHasPassword(forms[i])) return forms[i]; }
+  return null;
+}
+function beraAuthValues(form) {
+  var data = beraFormValues(form, null);
+  if (data.email === undefined || data.password === undefined) {
+    var inputs = form.querySelectorAll('input');
+    for (var i = 0; i < inputs.length; i++) {
+      var type = String(inputs[i].getAttribute('type') || 'text').toLowerCase();
+      var hint = (String(inputs[i].name || '') + ' ' + String(inputs[i].id || '')).toLowerCase();
+      if (type === 'password' && data.password === undefined) data.password = inputs[i].value;
+      else if ((type === 'email' || /email|user/.test(hint)) && data.email === undefined) data.email = inputs[i].value;
+    }
+  }
+  return data;
+}
+function beraWireLogin(form) {
+  if (!beraLoginCall || !form || form.getAttribute('data-bera-wired')) return;
+  form.setAttribute('data-bera-wired', '1');
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var data = beraAuthValues(form);
+    beraLoginCall(data).then(function (j) {
+      var user = (j && j.user) || j || {};
+      try { localStorage.setItem('beraUser', JSON.stringify(user)); } catch (e) {}
+      var who = user.email || data.email || user.name || '';
+      var els = document.querySelectorAll('[data-bera-auth-status], #auth-status');
+      for (var i = 0; i < els.length; i++) els[i].textContent = 'Signed in as ' + who;
+      beraSay(form, 'Signed in as ' + who, true);
+    }).catch(function (err) { beraSay(form, String((err && err.message) || err || 'Login failed'), false); });
+  });
+}
+function beraWireRegister(form, res) {
+  if (!beraRegisterCall || !form || form.getAttribute('data-bera-wired')) return;
+  form.setAttribute('data-bera-wired', '1');
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    beraRegisterCall(beraFormValues(form, res)).then(function () { beraSay(form, 'Registered', true); try { form.reset(); } catch (e) {} if (res) beraRender(res); })
+      .catch(function (err) { beraSay(form, String((err && err.message) || err || 'Registration failed'), false); });
+  });
+}
+function beraSetHealth(ok) {
+  var els = document.querySelectorAll('[data-bera-health], #health, .health-badge, #health-status');
+  for (var i = 0; i < els.length; i++) els[i].textContent = ok ? 'Online' : 'Offline';
+}
+function beraInitHealth() {
+  if (!BERA_WIRING.health || !beraHealthCall) return;
+  beraHealthCall().then(function () { beraSetHealth(true); }).catch(function () { beraSetHealth(false); });
+}
+function beraInitLists() {
+  BERA_WIRING.resources.forEach(function (res) { if (res.hasList) beraRender(res); });
+}
+function beraInitForms() {
+  var registerForm = BERA_WIRING.auth.register ? beraFindRegisterForm() : null;
+  BERA_WIRING.resources.forEach(function (res) {
+    if (!res.hasCreate) return;
+    var form = beraFindCreateForm(res);
+    if (form && registerForm && form === registerForm) form = null;
+    if (!form) {
+      if (BERA_WIRING.auth.registerSeg === res.seg) return;
+      form = beraBuildForm(res);
+      beraSection(res.seg, res.title).appendChild(form);
+    }
+    beraWireCreate(res, form);
+  });
+}
+function beraInitAuth() {
+  var need = BERA_WIRING.auth;
+  if (!need.login && !need.register) return;
+  var usersRes = null;
+  BERA_WIRING.resources.forEach(function (r) { if (r.seg === need.registerSeg) usersRes = r; });
+  var registerForm = need.register ? beraFindRegisterForm() : null;
+  var loginForm = need.login ? beraFindLoginForm(registerForm) : null;
+  if ((need.register && !registerForm) || (need.login && !loginForm)) {
+    var sec = document.querySelector('section[data-bera-auto="auth"]');
+    if (!sec) { sec = document.createElement('section'); sec.setAttribute('data-bera-auto', 'auth'); sec.innerHTML = '<h2>Account</h2>'; document.body.appendChild(sec); }
+    if (need.register && !registerForm) {
+      registerForm = beraBuildForm(usersRes || { seg: 'register', title: 'Register', fields: [{ name: 'name', type: 'text', numeric: false }, { name: 'email', type: 'email', numeric: false }, { name: 'password', type: 'password', numeric: false }] });
+      registerForm.setAttribute('data-bera-form', 'register');
+      sec.appendChild(registerForm);
+    }
+    if (need.login && !loginForm) {
+      loginForm = document.createElement('form');
+      loginForm.setAttribute('data-bera-form', 'login');
+      loginForm.innerHTML = '<label>email <input name="email" type="email"></label> <label>password <input name="password" type="password"></label> <button type="submit">Login</button>';
+      sec.appendChild(loginForm);
+    }
+  }
+  if (registerForm && need.register) beraWireRegister(registerForm, usersRes);
+  if (loginForm && need.login) beraWireLogin(loginForm);
+}
+function beraInit() {
+  try { beraInitHealth(); } catch (e) {}
+  try { beraInitLists(); } catch (e) {}
+  try { beraInitForms(); } catch (e) {}
+  try { beraInitAuth(); } catch (e) {}
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', beraInit); else beraInit();
+
+})();
+</script>
+</body> </html>
