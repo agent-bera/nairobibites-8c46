@@ -1,0 +1,13 @@
+{
+  "name": "nairobibites-8c46",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Management app for Nairobi Bites restaurant: track orders with customer name, table number, dishes ordered, total in KSh, and status (pending→preparing→served→paid). Staff can list, create, view, update status, and delete orders. Displays m",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "pg": "^8.12.0"
+  }
+}
